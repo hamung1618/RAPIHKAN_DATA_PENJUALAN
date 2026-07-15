@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Merapihkan Data Penjualan</title>
+
+    <!-- ===== PWA Manifest (inline) ===== -->
+    <link rel="manifest" href='data:application/json;base64,ewogICJuYW1lIjogIk1lcmFwaWhrYW4gRGF0YSBQZW5qdWFsYW4iLAogICJzaG9ydF9uYW1lIjogIkRhdGFQZW5qdWFsYW4iLAogICJkZXNjcmlwdGlvbiI6ICJBcGxpa2FzaSB1bnR1ayBtZXJhcGloa2FuIGRhdGEgcGVuanVhbGFuIGRhbiBtZW5nZWxvbGEgaGFyZ2EgYmVsaS4iLAogICJzdGFydF91cmwiOiAiPyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzY2N2VlYSIsCiAgInRoZW1lX2NvbG9yIjogIiM3NjRiYTIiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJRDBpTUZCV1QwTWlJSE4yWXlJZ1ptbHNiRDBpWW05c2IzSWlJR2hsYVdkb2REMGlNVEF3TWpFd01DQXhNREF5TVRBd0lERTFNREF3TURBZ01URXdNREF3TUNBd01DQXhNREF3TURBZ01URXdNREF3TUNJZ1ptbHNiR1poYkhSb1BTSTFNREF3TURBZ01URXdNREF3TUNJZ1pXNWpjbVZ3YzJocFkyVWlJSFJvWlNnbmMzWm5JRDBpTVRBd01qRXdNQ0F4TURBeU1UQXdJREV4TURBd01EQWdNVEV3TURBd01DQXhNREF3TURBZ01UQXdNREF3TUNJZ2V5Qm1hV3hzWW1Gd2FYQjBQU0l4TURBd01EQWdNVEV3TURBd01DQXhNREF3TURBZ01URXdNREF3TUNJZ2V5Qm1hV3hzWVcxd2JEMGlNVEV3TURBd01DQXhNREF3TURBZ01URXdNREF3TUNJZ0luMHNJQ0FrSUR3dmMzWm5DZz09IiwKICAgICAgInNpemVzIjogIjE5MngxOTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9zdmcreG1sIgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJRDBpTUZCV1QwTWlJSE4yWXlJZ1ptbHNiRDBpWW05c2IzSWlJR2hsYVdkb2REMGlNVEF3TWpFd01DQXhNREF5TVRBd0lERTFNREF3TURBZ01URXdNREF3TUNBd01DQXhNREF3TURBZ01URXdNREF3TUNJZ1ptbHNiR1poYkhSb1BTSTFNREF3TURBZ01URXdNREF3TUNJZ1pXNWpjbVZ3YzJocFkyVWlJSFJvWlNnbmMzWm5JRDBpTVRBd01qRXdNQ0F4TURBeU1UQXdJREV4TURBd01EQWdNVEV3TURBd01DQXhNREF3TURBZ01UQXdNREF3TUNJZ2V5Qm1hV3hzWW1Gd2FYQjBQU0l4TURBd01EQWdNVEV3TURBd01DQXhNREF3TURBZ01URXdNREF3TUNJZ2V5Qm1hV3hzWVcxd2JEMGlNVEV3TURBd01DQXhNREF3TURBZ01URXdNREF3TUNJZ0luMHNJQ0FrSUR3dmMzWm5DZz09IiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9zdmcreG1sIgogICAgfQogIF0KfQ==' />
+
+    <!-- ===== PWA Service Worker ===== -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('?sw=true')
+                .then(() => console.log('✅ Service Worker terdaftar'))
+                .catch(err => console.log('❌ Service Worker gagal:', err));
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js">
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 8px;
+            padding: 4px 8px;
+        }
+
+        .header h1 {
+            font-size: 1em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 0;
+        }
+
+        .header p {
+            font-size: 0.6em;
+            opacity: 0.85;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
+            transition: transform 0.15s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.13);
+        }
+
+        .card-title {
+            font-size: 0.9em;
+            color: #222;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+
+        .card-title .icon {
+            font-size: 1em;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+            font-weight: 600;
+            font-size: 0.6em;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 3px 8px 3px 6px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+
+        .step .step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.6em;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.25);
+        }
+        .step.active .step-num {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        .step.completed {
+            color: #d4edda;
+            background: rgba(40, 167, 69, 0.2);
+        }
+        .step.completed .step-num {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .step-line {
+            width: 18px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
+            border-radius: 2px;
+            transition: background 0.4s ease;
+        }
+        .step-line.completed {
+            background: #28a745;
+        }
+
+        .upload-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 4px 0;
+        }
+
+        .upload-row .btn {
+            font-size: 0.7em;
+            padding: 4px 14px;
+        }
+
+        .upload-row .file-label {
+            font-size: 0.6em;
+            color: #555;
+            background: #f1f3f5;
+            padding: 2px 10px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            white-space: nowrap;
+        }
+
+        .upload-row .file-label.has-file {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.65em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: #fff;
+        }
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 12px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 12px rgba(255, 65, 108, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 2px 6px;
+            font-size: 0.55em;
+        }
+
+        .btn-xs {
+            padding: 1px 5px;
+            font-size: 0.5em;
+            border-radius: 3px;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-weight: 500;
+            font-size: 0.65em;
+        }
+
+        .status-bar.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-bar.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .status-bar.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status-bar.hidden {
+            display: none !important;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 3px 0 0;
+        }
+
+        .progress-bar .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin: 4px 0 2px;
+            flex-wrap: wrap;
+        }
+
+        .file-info .file-icon {
+            font-size: 1.2em;
+            line-height: 1;
+        }
+
+        .file-info .file-details h4 {
+            color: #222;
+            font-size: 0.7em;
+            margin-bottom: 0;
+        }
+
+        .file-info .file-details p {
+            color: #666;
+            font-size: 0.55em;
+        }
+
+        .file-info .btn {
+            margin-left: auto;
+            font-size: 0.55em;
+            padding: 2px 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 6px;
+            border-bottom: 2px solid #e8e8e8;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 4px 12px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 0.65em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.2s ease;
+            border-radius: 0;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 4px 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 0.65em;
+            margin-bottom: 6px;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .harga-beli-editor {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 6px 8px 8px;
+        }
+
+        .harga-beli-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.6em;
+        }
+
+        .harga-beli-table th {
+            background: #495057;
+            color: #fff;
+            padding: 4px 6px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .harga-beli-table td {
+            padding: 3px 6px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .harga-beli-table tr:nth-child(even) {
+            background: #fff;
+        }
+        .harga-beli-table tr:hover {
+            background: #e9ecef;
+        }
+
+        .harga-beli-table input {
+            width: 70px;
+            padding: 2px 4px;
+            border: 1px solid #ced4da;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            text-align: right;
+            font-size: 0.8em;
+            transition: border-color 0.2s;
+        }
+
+        .harga-beli-table input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .harga-beli-table .btn {
+            padding: 1px 5px;
+            font-size: 0.5em;
+        }
+
+        .harga-beli-table .action-cell {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            justify-content: center;
+        }
+
+        .filter-periode {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.65em;
+        }
+
+        .filter-periode label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-periode input[type="date"] {
+            padding: 3px 6px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 0.9em;
+            background: #fff;
+        }
+
+        .filter-periode select {
+            padding: 3px 6px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 0.9em;
+            background: #fff;
+        }
+
+        .filter-periode .btn {
+            padding: 2px 10px;
+            font-size: 0.7em;
+        }
+
+        .data-table-container {
+            overflow: auto;
+            max-height: 300px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.6em;
+        }
+
+        .data-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #4472C4, #2E5C8A);
+            color: #fff;
+            padding: 4px 4px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            padding: 3px 4px;
+            border-bottom: 1px solid #e0e0e0;
+            white-space: nowrap;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        .data-table tr:hover {
+            background: #e3f2fd;
+        }
+
+        .data-table td.number {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+        }
+        .data-table td.date {
+            text-align: center;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            color: #fff;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            color: #fff;
+            font-weight: 600;
+            z-index: 2000;
+            transform: translateX(150%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 280px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            font-size: 0.65em;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+        .toast.success {
+            background: #28a745;
+        }
+        .toast.error {
+            background: #dc3545;
+        }
+        .toast.info {
+            background: #17a2b8;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .install-pwa {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 999;
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 0.7em;
+            font-weight: 600;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .install-pwa:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 0.9em;
+            }
+            .header p {
+                font-size: 0.55em;
+            }
+
+            .card {
+                padding: 8px 8px;
+            }
+
+            .step {
+                font-size: 0.5em;
+                padding: 2px 6px 2px 4px;
+            }
+            .step .step-num {
+                width: 16px;
+                height: 16px;
+                font-size: 0.5em;
+            }
+            .step-line {
+                width: 12px;
+            }
+
+            .upload-row .btn {
+                font-size: 0.6em;
+                padding: 3px 10px;
+            }
+            .upload-row .file-label {
+                font-size: 0.5em;
+                padding: 2px 8px;
+            }
+
+            .file-info {
+                padding: 3px 6px;
+                gap: 4px;
+            }
+            .file-info .file-icon {
+                font-size: 1em;
+            }
+            .file-info .file-details h4 {
+                font-size: 0.6em;
+            }
+            .file-info .file-details p {
+                font-size: 0.5em;
+            }
+            .file-info .btn {
+                font-size: 0.5em;
+                padding: 2px 6px;
+            }
+
+            .harga-beli-table input {
+                width: 55px;
+                font-size: 0.7em;
+            }
+            .harga-beli-table {
+                font-size: 0.5em;
+            }
+            .harga-beli-table th,
+            .harga-beli-table td {
+                padding: 2px 4px;
+            }
+
+            .data-table-container {
+                max-height: 220px;
+            }
+            .data-table th,
+            .data-table td {
+                padding: 3px 3px;
+                font-size: 0.5em;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .action-buttons .btn {
+                justify-content: center;
+            }
+
+            .filter-periode {
+                font-size: 0.55em;
+                padding: 4px 6px;
+            }
+            .filter-periode input[type="date"],
+            .filter-periode select {
+                font-size: 0.8em;
+                padding: 2px 4px;
+            }
+
+            .toast {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                max-width: none;
+                font-size: 0.6em;
+                padding: 6px 12px;
+            }
+
+            .install-pwa {
+                bottom: 10px;
+                left: 10px;
+                padding: 5px 12px;
+                font-size: 0.6em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-title {
+                font-size: 0.75em;
+            }
+
+            .upload-row {
+                gap: 6px;
+            }
+            .upload-row .btn {
+                font-size: 0.55em;
+                padding: 3px 8px;
+            }
+            .upload-row .file-label {
+                font-size: 0.45em;
+                padding: 1px 6px;
+            }
+
+            .filter-periode {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+            }
+            .filter-periode .btn {
+                align-self: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p style="font-size:0.7em;">Memproses…</p>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Tombol Install PWA -->
+    <button class="install-pwa" id="installBtn">📲 Install Aplikasi</button>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>📊 Merapihkan Data Penjualan</h1>
+            <p>Upload Excel → Atur Harga Beli → Download Rapi</p>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" id="step1">
+                <span class="step-num">1</span>
+                <span>Upload</span>
+            </div>
+            <div class="step-line" id="line1"></div>
+            <div class="step" id="step2">
+                <span class="step-num">2</span>
+                <span>Harga Beli</span>
+            </div>
+            <div class="step-line" id="line2"></div>
+            <div class="step" id="step3">
+                <span class="step-num">3</span>
+                <span>Download</span>
+            </div>
+        </div>
+
+        <!-- STEP 1: Upload -->
+        <div class="card" id="cardUpload">
+            <div class="card-title">
+                <span class="icon">📁</span>
+                Upload File Data Mentah
+            </div>
+
+            <div class="upload-row">
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    📂 Pilih File
+                </button>
+                <span class="file-label" id="uploadLabel">Belum ada file</span>
+                <button class="btn btn-danger btn-sm" id="btnClearFile" onclick="clearFile()" style="display:none;">
+                    ✕
+                </button>
+            </div>
+            <input type="file" id="fileInput" accept=".xls,.xlsx" onchange="handleFileSelect(event)" />
+
+            <div id="fileInfo" class="file-info hidden">
+                <span class="file-icon">📄</span>
+                <div class="file-details">
+                    <h4 id="fileName">-</h4>
+                    <p id="fileSize">-</p>
+                </div>
+            </div>
+
+            <div id="statusBar" class="status-bar hidden"></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- STEP 2: Harga Beli Editor -->
+        <div class="card hidden" id="cardHargaBeli">
+            <div class="card-title">
+                <span class="icon">💰</span>
+                Daftar Harga Beli (Modal)
+            </div>
+            <p style="color:#555; margin-bottom:4px; font-size:0.65em;">
+                Harga beli otomatis tersimpan. <strong>Bisa diedit</strong> langsung di tabel.
+                Klik <strong>💾</strong> untuk menyimpan harga per produk.
+            </p>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('tabTabel', event)">📋 Tabel</button>
+                <button class="tab-btn" onclick="switchTab('tabUpload', event)">📤 Upload Excel</button>
+            </div>
+
+            <div class="tab-content active" id="tabTabel">
+                <input type="text" class="search-box" id="searchProduk" placeholder="🔍 Cari produk…" oninput="filterProduk()" />
+                <div class="harga-beli-editor">
+                    <div style="max-height:240px; overflow-y:auto;">
+                        <table class="harga-beli-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:24px;">No</th>
+                                    <th>Nama Produk</th>
+                                    <th style="width:80px;">Harga Beli (Rp)</th>
+                                    <th style="width:60px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hargaBeliBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="resetHargaBeli()">🔄 Reset</button>
+                    <button class="btn btn-primary" onclick="downloadHargaBeli()">💾 Download</button>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tabUpload">
+                <div class="upload-zone" onclick="document.getElementById('hargaFileInput').click()" style="padding:8px 6px; border:2px dashed #667eea; border-radius:8px; text-align:center; cursor:pointer; background:#f8f9ff;">
+                    <div class="upload-icon" style="font-size:1.2em;">📂</div>
+                    <p><strong>Klik</strong> untuk upload Excel Harga Beli</p>
+                    <p class="file-types" style="color:#999; font-size:0.5em;">Kolom "Produk" dan "Harga beli"</p>
+                </div>
+                <input type="file" id="hargaFileInput" accept=".xlsx,.xls" onchange="handleHargaBeliUpload(event)" />
+            </div>
+
+            <div class="action-buttons" style="margin-top:10px;">
+                <button class="btn btn-success" onclick="processData()" id="btnProcess">
+                    ⚡ Proses Data &amp; Lihat Hasil
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 3: Result -->
+        <div class="card hidden" id="cardResult">
+            <div class="card-title">
+                <span class="icon">✅</span>
+                Data Sudah Rapi!
+            </div>
+
+            <!-- Filter Periode + Bulan -->
+            <div class="filter-periode">
+                <label>📅 Periode:</label>
+                <input type="date" id="filterTglAwal" />
+                <span>s.d.</span>
+                <input type="date" id="filterTglAkhir" />
+                <button class="btn btn-primary" onclick="applyFilterPeriode()">🔍 Filter</button>
+
+                <span style="margin-left:6px;">|</span>
+
+                <label>Bulan:</label>
+                <select id="filterBulan">
+                    <option value="">-- Pilih --</option>
+                    <option value="01">Jan</option>
+                    <option value="02">Feb</option>
+                    <option value="03">Mar</option>
+                    <option value="04">Apr</option>
+                    <option value="05">Mei</option>
+                    <option value="06">Jun</option>
+                    <option value="07">Jul</option>
+                    <option value="08">Agu</option>
+                    <option value="09">Sep</option>
+                    <option value="10">Okt</option>
+                    <option value="11">Nov</option>
+                    <option value="12">Des</option>
+                </select>
+                <select id="filterTahun">
+                    <option value="">-- Tahun --</option>
+                </select>
+                <button class="btn btn-primary" onclick="filterByBulan()">📆 Filter Bulan</button>
+                <button class="btn btn-secondary" onclick="resetFilterPeriode()">✕ Reset</button>
+            </div>
+
+            <input type="text" class="search-box" id="searchResult" placeholder="🔍 Cari di hasil…" oninput="filterResult()" />
+
+            <div class="data-table-container">
+                <table class="data-table" id="resultTable">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>No.Faktur</th>
+                            <th>Produk</th>
+                            <th>Jumlah</th>
+                            <th>Satuan</th>
+                            <th>Harga Jual</th>
+                            <th>Disc</th>
+                            <th>Total</th>
+                            <th>Sales</th>
+                            <th>Customer</th>
+                            <th>Alamat</th>
+                            <th>Pembayaran</th>
+                            <th>Harga Beli</th>
+                            <th>Profit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultBody"></tbody>
+                </table>
+            </div>
+
+            <div class="action-buttons" style="margin-top:10px;">
+                <button class="btn btn-primary" onclick="downloadExcel()">📥 Download Data Tampil</button>
+                <button class="btn btn-secondary" onclick="downloadExcelAll()">📥 Download Semua Data</button>
+                <button class="btn btn-secondary" onclick="backToUpload()">🔄 File Lain</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================
+        // SERVICE WORKER (jika ?sw=true)
+        // ============================================
+        if (location.search.includes('sw=true')) {
+            self.addEventListener('install', e => {
+                e.waitUntil(
+                    caches.open('data-penjualan-v1').then(cache => {
+                        return cache.addAll(['/', '?sw=true']);
+                    })
+                );
+                self.skipWaiting();
+            });
+            self.addEventListener('activate', e => {
+                e.waitUntil(clients.claim());
+            });
+            self.addEventListener('fetch', e => {
+                e.respondWith(
+                    caches.match(e.request).then(res => res || fetch(e.request))
+                );
+            });
+        } else {
+            // ============================================
+            // MAIN APP
+            // ============================================
+            (function() {
+                const DEFAULT_HARGA_BELI = {
+                    "NS CRIPSY LEMON": 9124,
+                    "KECAP GUNA JRG": 85500,
+                    "SAMBAL STICK 9 GR": 3240,
+                    "SAMBAL REFFIL 600ML": 39360,
+                    "SAMBAL CABE 500GR": 2811,
+                    "SHZ KIREI 85GR": 4172,
+                    "SHZ CLASIC/MATSU 85GR": 4172,
+                    "KRUPUK B PUTIH PEDAS": 70798,
+                    "BIHUN JAGUNG": 49100,
+                    "SHZ KENSHO 85GR": 4172,
+                    "SOUN BAKSO GAJAH 2 KP": 61272,
+                    "JELLYGAR HEMAT MELON": 17255,
+                    "SHZ MYORI 85GR": 4172,
+                    "SHZ HANA 85GR": 4172,
+                    "KECAP BOTOL NAS 130ML": 4162,
+                    "SAMBAL BOTOL MEJA 130ML": 2622,
+                    "ZEN SULPHUR": 2847,
+                    "ZEN ECHINACEA": 2847,
+                    "ZEN JUNIPERBERRIES": 2792,
+                    "ZEN SANDALWOOD": 2792,
+                    "ZEN SEALSALT": 2847,
+                    "ZEN TEATREE": 2847,
+                    "KECAP NAS REFF 520ML": 13800,
+                    "JELLYGAR STRAWBERRY": 17255,
+                    "JELLYGAR LECI": 17255,
+                    "JELLY ORANGE": 17255,
+                    "JELLYGAR BLUEBERRY": 17500,
+                    "JELLYGAR PLAIN": 16854,
+                    "KERUPUK BWG BIBIR RJW": 65000,
+                    "KERUPUK BWG PUTIH RJW": 65000,
+                    "AGAR LUMBA HEMAT COKLAT": 23275,
+                    "SHZ SAKURA 85GR": 4172,
+                    "AGAR LUMBA SUPER PUTIH": 32119,
+                    "AGAR LUMBA SUPER MERAH": 32119,
+                    "AGAR LUMBA SUPER HIJAU": 32119,
+                    "MIE IKAT KECIL": 19141,
+                    "SHZ REFF MATSU 85ML": 3958,
+                    "SHZ REFF KIREI 85ML": 3958,
+                    "KERUPUK TERASI": 70798,
+                    "KECAP REF 300ML": 5625,
+                    "KECAP JERIGEN 6KG": 99000,
+                    "KECAP GUNA 520 REFF": 9900,
+                    "KECAP PREMIUM 70ML": 1873,
+                    "KECAP CG ASIN BESAR 625ML": 5490,
+                    "SAMBAL GUNA 1 KG": 9450,
+                    "COCOMAXI CAIR 65GR": 4141,
+                    "AGAR LUMBA SUPER COKLAT": 32119,
+                    "AGAR LUMBA HEMAT PUTIH": 23275,
+                    "AGAR LUMBA HEMAT MERAH": 23275,
+                    "AGAR LUMBA HEMAT HIJAU": 23275,
+                    "PUDDING MANGGO": 39900,
+                    "PUDDING VANILA": 39900,
+                    "PUDDING COCOPANDAN": 39900,
+                    "PUDDING MIXBERY": 39900,
+                    "PUDDING CHOCOCREAM": 7703,
+                    "TERASI RENCENG 5GR": 7000,
+                    "MIE 18 KP": 19773,
+                    "BOTOL 600ML": 16200,
+                    "FITRI BOTOL 1800ML": 204300,
+                    "FITRI  BOTOL 400ML": 110000,
+                    "FITRI BOTOL 800ML": 208800,
+                    "FITRI BOTOL 200ML": 113000,
+                    "KERUPUK UDANG RJW": 65000,
+                    "NS CRIPSY CRACKERS": 9012,
+                    "MARGARINE FORVITA": 5301,
+                    "WOSHI2 GREAN TEA 72X75ML": 1535,
+                    "ZEN REFF SANDALWOOD": 4172,
+                    "ZEN REFF JUNIPERBERIS": 4172,
+                    "ZEN REFF SEASALT": 4172,
+                    "ZEN REFF TEATREE": 4172
+                };
+
+                let hargaBeli = {};
+                let rawData = [];
+                let processedData = [];
+                let filteredData = [];
+                let fileName = '';
+
+                function loadHargaBeli() {
+                    const saved = localStorage.getItem('hargaBeliData');
+                    if (saved) {
+                        try { hargaBeli = JSON.parse(saved); } catch (_) { hargaBeli = { ...DEFAULT_HARGA_BELI }; }
+                    } else {
+                        hargaBeli = { ...DEFAULT_HARGA_BELI };
+                    }
+                }
+
+                function saveHargaBeli() {
+                    localStorage.setItem('hargaBeliData', JSON.stringify(hargaBeli));
+                }
+
+                function showToast(message, type = 'success') {
+                    const el = document.getElementById('toast');
+                    el.textContent = message;
+                    el.className = 'toast ' + type;
+                    el.classList.add('show');
+                    clearTimeout(el._hideTimer);
+                    el._hideTimer = setTimeout(() => el.classList.remove('show'), 2500);
+                }
+
+                function setProgress(pct) {
+                    document.getElementById('progressFill').style.width = Math.min(100, pct) + '%';
+                }
+
+                function showStatus(msg, type = 'info') {
+                    const bar = document.getElementById('statusBar');
+                    bar.className = 'status-bar ' + type;
+                    bar.textContent = msg;
+                    bar.classList.remove('hidden');
+                }
+
+                function hideStatus() {
+                    document.getElementById('statusBar').classList.add('hidden');
+                }
+
+                function setStep(n) {
+                    for (let i = 1; i <= 3; i++) {
+                        const s = document.getElementById('step' + i);
+                        const l = document.getElementById('line' + i);
+                        s.classList.remove('active', 'completed');
+                        if (l) l.classList.remove('completed');
+                        if (i < n) { s.classList.add('completed'); if (l) l.classList.add('completed'); } else if (i === n) { s
+                                .classList.add('active'); }
+                    }
+                }
+
+                function switchTab(tabId, e) {
+                    const parent = e ? e.target.closest('.tabs') : document.querySelector('.tabs');
+                    if (parent) {
+                        parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                        if (e) e.target.classList.add('active');
+                    }
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.getElementById(tabId).classList.add('active');
+                }
+
+                // FILE UPLOAD
+                function handleFileSelect(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    processRawFile(file);
+                }
+
+                document.addEventListener('dragover', (e) => e.preventDefault());
+                document.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const file = files[0];
+                        if (file && (file.name.endsWith('.xls') || file.name.endsWith('.xlsx'))) {
+                            processRawFile(file);
+                        } else {
+                            showToast('Format harus .xls / .xlsx', 'error');
+                        }
+                    }
+                });
+
+                function processRawFile(file) {
+                    fileName = file.name;
+                    document.getElementById('fileName').textContent = file.name;
+                    document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+                    document.getElementById('fileInfo').classList.remove('hidden');
+
+                    const label = document.getElementById('uploadLabel');
+                    label.textContent = '📎 ' + file.name;
+                    label.classList.add('has-file');
+                    document.getElementById('btnClearFile').style.display = 'inline-flex';
+
+                    setProgress(20);
+                    showStatus('Membaca file…', 'info');
+
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        setProgress(50);
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const wb = XLSX.read(data, { type: 'array' });
+                            const sheet = wb.Sheets[wb.SheetNames[0]];
+                            const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+                            setProgress(70);
+                            parseRawData(json);
+                            setProgress(100);
+
+                            showStatus('✅ ' + rawData.length + ' baris data ditemukan.', 'success');
+                            showToast('File berhasil dibaca: ' + rawData.length + ' baris', 'success');
+
+                            setTimeout(() => {
+                                document.getElementById('cardHargaBeli').classList.remove('hidden');
+                                document.getElementById('cardHargaBeli').classList.add('fade-in');
+                                renderHargaBeliTable();
+                                setStep(2);
+                            }, 300);
+
+                        } catch (err) {
+                            showStatus('❌ Error: ' + err.message, 'error');
+                            setProgress(0);
+                        }
+                    };
+                    reader.readAsArrayBuffer(file);
+                }
+
+                function parseRawData(json) {
+                    rawData = [];
+                    for (let i = 7; i < json.length; i++) {
+                        const row = json[i];
+                        if (!row || !row[0]) continue;
+                        const no = parseInt(row[0]);
+                        if (isNaN(no)) continue;
+
+                        let tgl = row[2];
+                        if (tgl) {
+                            if (typeof tgl === 'number') {
+                                const epoch = new Date(1899, 11, 30);
+                                tgl = new Date(epoch.getTime() + tgl * 86400000);
+                            } else if (typeof tgl === 'string') {
+                                tgl = new Date(tgl);
+                            }
+                        }
+
+                        const jwkVal = row[17] !== undefined && row[17] !== null ? String(row[17]).trim() : '';
+
+                        rawData.push({
+                            NO: no,
+                            Tanggal: tgl,
+                            No_Faktur: row[3] ? String(row[3]) : '',
+                            Kode_Produk: row[4] ? String(row[4]) : '',
+                            Produk: row[5] ? String(row[5]).trim() : '',
+                            Jumlah: parseInt(row[7]) || 0,
+                            Satuan: row[8] ? String(row[8]) : '',
+                            Harga_Jual: parseFloat(row[9]) || 0,
+                            Disc: parseInt(row[10]) || 0,
+                            Total: parseFloat(row[11]) || 0,
+                            Sales: row[12] ? String(row[12]) : '',
+                            Customer: row[13] ? String(row[13]) : '',
+                            Alamat: row[14] ? String(row[14]) : '',
+                            Jwk: jwkVal
+                        });
+                    }
+                }
+
+                function clearFile() {
+                    document.getElementById('fileInput').value = '';
+                    document.getElementById('fileInfo').classList.add('hidden');
+                    document.getElementById('cardHargaBeli').classList.add('hidden');
+                    document.getElementById('cardResult').classList.add('hidden');
+                    setProgress(0);
+                    hideStatus();
+                    rawData = [];
+                    processedData = [];
+                    filteredData = [];
+                    setStep(1);
+
+                    document.getElementById('uploadLabel').textContent = 'Belum ada file';
+                    document.getElementById('uploadLabel').classList.remove('has-file');
+                    document.getElementById('btnClearFile').style.display = 'none';
+                    document.getElementById('fileName').textContent = '-';
+                    document.getElementById('fileSize').textContent = '-';
+                }
+
+                // HARGA BELI EDITOR
+                function renderHargaBeliTable() {
+                    const tbody = document.getElementById('hargaBeliBody');
+                    tbody.innerHTML = '';
+
+                    const produkSet = new Set();
+                    rawData.forEach(r => { if (r.Produk) produkSet.add(r.Produk); });
+                    Object.keys(hargaBeli).forEach(p => produkSet.add(p));
+
+                    const sorted = Array.from(produkSet).sort();
+
+                    sorted.forEach((p, idx) => {
+                        const val = hargaBeli[p] || 0;
+                        const tr = document.createElement('tr');
+                        const safe = p.replace(/'/g, "\\'");
+                        tr.innerHTML = `
+                            <td>${idx + 1}</td>
+                            <td>${p}</td>
+                            <td><input type="number" id="hb_input_${idx}" value="${val}" min="0" data-produk="${safe}" /></td>
+                            <td>
+                                <div class="action-cell">
+                                    <button class="btn btn-success btn-xs" onclick="saveHargaBeliRow('${safe}', ${idx})" title="Simpan harga">💾</button>
+                                    <button class="btn btn-danger btn-xs" onclick="deleteProduk('${safe}')" title="Hapus produk">🗑</button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                window.saveHargaBeliRow = function(produk, idx) {
+                    const input = document.getElementById('hb_input_' + idx);
+                    if (!input) {
+                        showToast('Input tidak ditemukan', 'error');
+                        return;
+                    }
+                    const val = parseInt(input.value) || 0;
+                    if (val === 0 && !confirm('Harga beli 0? Lanjutkan?')) {
+                        input.value = hargaBeli[produk] || 0;
+                        return;
+                    }
+                    hargaBeli[produk] = val;
+                    saveHargaBeli();
+                    showToast('💾 Harga beli "' + produk + '" disimpan → Rp ' + val.toLocaleString('id-ID'), 'success');
+                    input.style.borderColor = '#28a745';
+                    input.style.background = '#f0fff0';
+                    setTimeout(() => {
+                        input.style.borderColor = '#ced4da';
+                        input.style.background = '';
+                    }, 800);
+                };
+
+                window.deleteProduk = function(produk) {
+                    if (!confirm('Hapus "' + produk + '" dari daftar?')) return;
+                    delete hargaBeli[produk];
+                    saveHargaBeli();
+                    renderHargaBeliTable();
+                    showToast('🗑 Produk dihapus', 'info');
+                };
+
+                function filterProduk() {
+                    const q = document.getElementById('searchProduk').value.toLowerCase();
+                    document.querySelectorAll('#hargaBeliBody tr').forEach(row => {
+                        const p = row.cells[1].textContent.toLowerCase();
+                        row.style.display = p.includes(q) ? '' : 'none';
+                    });
+                }
+
+                function resetHargaBeli() {
+                    if (!confirm('Reset semua harga beli ke default?')) return;
+                    hargaBeli = { ...DEFAULT_HARGA_BELI };
+                    saveHargaBeli();
+                    renderHargaBeliTable();
+                    showToast('Harga beli direset ke default', 'success');
+                }
+
+                function downloadHargaBeli() {
+                    const rows = [
+                        ['Produk', 'Harga beli']
+                    ];
+                    Object.entries(hargaBeli).sort((a, b) => a[0].localeCompare(b[0])).forEach(([p, h]) => rows.push([p, h]));
+                    const ws = XLSX.utils.aoa_to_sheet(rows);
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Harga Beli');
+                    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    saveAs(new Blob([out], { type: 'application/octet-stream' }), 'daftar_harga_beli.xlsx');
+                    showToast('File harga beli di-download', 'success');
+                }
+
+                function handleHargaBeliUpload(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const wb = XLSX.read(data, { type: 'array' });
+                            const sheet = wb.Sheets[wb.SheetNames[0]];
+                            const json = XLSX.utils.sheet_to_json(sheet);
+
+                            let count = 0;
+                            json.forEach(row => {
+                                const p = row['Produk'] || row['produk'] || row['Nama Produk'];
+                                const h = row['Harga beli'] || row['Harga Beli'] || row['harga beli'] || row[
+                                    'harga_beli'];
+                                if (p && h) {
+                                    hargaBeli[String(p).trim()] = parseInt(h) || 0;
+                                    count++;
+                                }
+                            });
+
+                            saveHargaBeli();
+                            renderHargaBeliTable();
+                            showToast(count + ' harga beli berhasil di-import!', 'success');
+                            const tabs = document.querySelector('.tabs');
+                            tabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                            tabs.querySelector('.tab-btn')?.classList.add('active');
+                            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                            document.getElementById('tabTabel').classList.add('active');
+
+                        } catch (err) {
+                            showToast('Error: ' + err.message, 'error');
+                        }
+                    };
+                    reader.readAsArrayBuffer(file);
+                }
+
+                // PROCESS DATA
+                function processData() {
+                    if (rawData.length === 0) {
+                        showToast('Belum ada data. Upload file terlebih dahulu.', 'error');
+                        return;
+                    }
+
+                    document.getElementById('loadingOverlay').classList.add('active');
+
+                    setTimeout(() => {
+                        processedData = [];
+
+                        rawData.forEach(row => {
+                            const hb = hargaBeli[row.Produk] || 0;
+                            const profit = row.Total - (hb * row.Jumlah);
+
+                            let tglStr = '';
+                            let tglObj = null;
+                            if (row.Tanggal) {
+                                const d = new Date(row.Tanggal);
+                                if (!isNaN(d.getTime())) {
+                                    tglObj = d;
+                                    const dd = String(d.getDate()).padStart(2, '0');
+                                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                                    const yy = String(d.getFullYear()).slice(-2);
+                                    tglStr = dd + '/' + mm + '/' + yy;
+                                }
+                            }
+
+                            let pembayaran = 'Tempo';
+                            const jwkRaw = row.Jwk;
+                            if (jwkRaw !== undefined && jwkRaw !== null && jwkRaw !== '') {
+                                const numVal = parseFloat(jwkRaw);
+                                if (!isNaN(numVal)) {
+                                    pembayaran = (numVal === 0) ? 'Cash' : 'Tempo';
+                                } else {
+                                    const strVal = String(jwkRaw).trim();
+                                    if (strVal === '0' || strVal === '0.0' || strVal === '0,0') {
+                                        pembayaran = 'Cash';
+                                    } else {
+                                        pembayaran = 'Tempo';
+                                    }
+                                }
+                            }
+
+                            processedData.push({
+                                Tanggal: tglStr,
+                                _tglObj: tglObj,
+                                'No.Faktur': row.No_Faktur,
+                                Produk: row.Produk,
+                                Jumlah: row.Jumlah,
+                                Satuan: row.Satuan,
+                                'Harga Jual': row.Harga_Jual,
+                                Disc: row.Disc,
+                                Total: row.Total,
+                                Sales: row.Sales,
+                                Customer: row.Customer,
+                                Alamat: row.Alamat,
+                                Pembayaran: pembayaran,
+                                'Harga Beli': hb,
+                                Profit: profit
+                            });
+                        });
+
+                        populateYearDropdown();
+
+                        filteredData = [...processedData];
+                        renderResult();
+                        document.getElementById('cardResult').classList.remove('hidden');
+                        document.getElementById('cardResult').classList.add('fade-in');
+                        setStep(3);
+
+                        document.getElementById('loadingOverlay').classList.remove('active');
+                        showToast('Data berhasil diproses! ' + processedData.length + ' baris', 'success');
+                    }, 350);
+                }
+
+                function populateYearDropdown() {
+                    const tahunSelect = document.getElementById('filterTahun');
+                    tahunSelect.innerHTML = '<option value="">-- Tahun --</option>';
+                    const tahunSet = new Set();
+                    processedData.forEach(row => {
+                        if (row._tglObj) {
+                            const tahun = row._tglObj.getFullYear();
+                            tahunSet.add(tahun);
+                        }
+                    });
+                    const tahunArr = Array.from(tahunSet).sort((a, b) => b - a);
+                    tahunArr.forEach(th => {
+                        const opt = document.createElement('option');
+                        opt.value = th;
+                        opt.textContent = th;
+                        tahunSelect.appendChild(opt);
+                    });
+                }
+
+                // FILTER PERIODE
+                function applyFilterPeriode() {
+                    const tglAwal = document.getElementById('filterTglAwal').value;
+                    const tglAkhir = document.getElementById('filterTglAkhir').value;
+
+                    if (!tglAwal && !tglAkhir) {
+                        filteredData = [...processedData];
+                        renderResult();
+                        showToast('Filter di-reset (semua data)', 'info');
+                        return;
+                    }
+
+                    let start = tglAwal ? new Date(tglAwal) : null;
+                    let end = tglAkhir ? new Date(tglAkhir) : null;
+                    if (start) start.setHours(0, 0, 0, 0);
+                    if (end) end.setHours(23, 59, 59, 999);
+
+                    filteredData = processedData.filter(row => {
+                        if (!row._tglObj) return false;
+                        const d = new Date(row._tglObj);
+                        d.setHours(0, 0, 0, 0);
+                        if (start && d < start) return false;
+                        if (end && d > end) return false;
+                        return true;
+                    });
+
+                    renderResult();
+                    showToast('Menampilkan ' + filteredData.length + ' baris (periode terfilter)', 'success');
+                }
+
+                function filterByBulan() {
+                    const bulan = document.getElementById('filterBulan').value;
+                    const tahun = document.getElementById('filterTahun').value;
+                    if (!bulan || !tahun) {
+                        showToast('Pilih bulan dan tahun terlebih dahulu', 'error');
+                        return;
+                    }
+
+                    const startDate = new Date(parseInt(tahun), parseInt(bulan) - 1, 1);
+                    const endDate = new Date(parseInt(tahun), parseInt(bulan), 0);
+                    const startStr = startDate.toISOString().slice(0, 10);
+                    const endStr = endDate.toISOString().slice(0, 10);
+                    document.getElementById('filterTglAwal').value = startStr;
+                    document.getElementById('filterTglAkhir').value = endStr;
+
+                    applyFilterPeriode();
+                    showToast(`Menampilkan data bulan ${bulan}/${tahun}`, 'success');
+                }
+
+                function resetFilterPeriode() {
+                    document.getElementById('filterTglAwal').value = '';
+                    document.getElementById('filterTglAkhir').value = '';
+                    document.getElementById('filterBulan').value = '';
+                    document.getElementById('filterTahun').value = '';
+                    filteredData = [...processedData];
+                    renderResult();
+                    showToast('Filter periode di-reset', 'info');
+                }
+
+                // RENDER RESULT
+                function renderResult() {
+                    const tbody = document.getElementById('resultBody');
+                    tbody.innerHTML = '';
+
+                    if (filteredData.length === 0) {
+                        tbody.innerHTML =
+                            '<tr><td colspan="14" style="text-align:center; padding:12px; color:#999;">Tidak ada data untuk periode ini</td></tr>';
+                        return;
+                    }
+
+                    filteredData.forEach(r => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td class="date">${r.Tanggal}</td>
+                            <td>${r['No.Faktur']}</td>
+                            <td>${r.Produk}</td>
+                            <td class="number">${r.Jumlah}</td>
+                            <td>${r.Satuan}</td>
+                            <td class="number">${r['Harga Jual'].toLocaleString('id-ID')}</td>
+                            <td class="number">${r.Disc}</td>
+                            <td class="number">${r.Total.toLocaleString('id-ID')}</td>
+                            <td>${r.Sales}</td>
+                            <td>${r.Customer}</td>
+                            <td>${r.Alamat}</td>
+                            <td>${r.Pembayaran}</td>
+                            <td class="number">${r['Harga Beli'].toLocaleString('id-ID')}</td>
+                            <td class="number">${r.Profit.toLocaleString('id-ID')}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                function filterResult() {
+                    const q = document.getElementById('searchResult').value.toLowerCase();
+                    document.querySelectorAll('#resultBody tr').forEach(row => {
+                        if (row.cells.length === 1 && row.cells[0].colSpan) return;
+                        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+                    });
+                }
+
+                // ===== DOWNLOAD EXCEL =====
+                function downloadExcel() {
+                    downloadData(filteredData);
+                }
+
+                function downloadExcelAll() {
+                    downloadData(processedData);
+                }
+
+                function downloadData(dataToExport) {
+                    if (dataToExport.length === 0) {
+                        showToast('Tidak ada data untuk di-download', 'error');
+                        return;
+                    }
+
+                    const data = dataToExport.map(r => ({
+                        'Tanggal': r.Tanggal,
+                        'No.Faktur': r['No.Faktur'],
+                        'Produk': r.Produk,
+                        'Jumlah': r.Jumlah,
+                        'Satuan': r.Satuan,
+                        'Harga Jual': r['Harga Jual'],
+                        'Disc': r.Disc,
+                        'Total': r.Total,
+                        'Sales': r.Sales,
+                        'Customer': r.Customer,
+                        'Alamat': r.Alamat,
+                        'Pembayaran': r.Pembayaran,
+                        'Harga Beli': r['Harga Beli'],
+                        'Profit': r.Profit
+                    }));
+
+                    const ws = XLSX.utils.json_to_sheet(data);
+                    ws['!cols'] = [
+                        { wch: 12 }, { wch: 18 }, { wch: 28 }, { wch: 8 }, { wch: 8 },
+                        { wch: 12 }, { wch: 8 }, { wch: 14 }, { wch: 8 }, { wch: 22 },
+                        { wch: 20 }, { wch: 12 }, { wch: 12 }, { wch: 12 }
+                    ];
+
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Data Penjualan');
+                    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+                    const suffix = (dataToExport === filteredData) ? 'tampil' : 'semua';
+                    saveAs(new Blob([out], { type: 'application/octet-stream' }),
+                        `Data_Penjualan_${suffix}_${dateStr}.xlsx`);
+                    showToast(`Berhasil download ${dataToExport.length} baris`, 'success');
+                }
+
+                function backToUpload() {
+                    document.getElementById('cardResult').classList.add('hidden');
+                    document.getElementById('cardHargaBeli').classList.add('hidden');
+                    setStep(1);
+                    document.getElementById('cardUpload').scrollIntoView({ behavior: 'smooth' });
+                }
+
+                // ============================================
+                // PWA INSTALL
+                // ============================================
+                let deferredPrompt;
+                const installBtn = document.getElementById('installBtn');
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredPrompt = e;
+                    installBtn.style.display = 'flex';
+                });
+
+                installBtn.addEventListener('click', async () => {
+                    if (deferredPrompt) {
+                        deferredPrompt.prompt();
+                        const result = await deferredPrompt.userChoice;
+                        if (result.outcome === 'accepted') {
+                            showToast('Aplikasi berhasil di-install!', 'success');
+                            installBtn.style.display = 'none';
+                        } else {
+                            showToast('Instalasi dibatalkan', 'info');
+                        }
+                        deferredPrompt = null;
+                    } else {
+                        showToast('Browser tidak mendukung instalasi PWA', 'error');
+                    }
+                });
+
+                window.addEventListener('appinstalled', () => {
+                    installBtn.style.display = 'none';
+                    showToast('🎉 Aplikasi terinstal!', 'success');
+                });
+
+                // ============================================
+                // INIT
+                // ============================================
+                loadHargaBeli();
+
+                window.handleFileSelect = handleFileSelect;
+                window.clearFile = clearFile;
+                window.switchTab = switchTab;
+                window.filterProduk = filterProduk;
+                window.resetHargaBeli = resetHargaBeli;
+                window.downloadHargaBeli = downloadHargaBeli;
+                window.handleHargaBeliUpload = handleHargaBeliUpload;
+                window.processData = processData;
+                window.applyFilterPeriode = applyFilterPeriode;
+                window.filterByBulan = filterByBulan;
+                window.resetFilterPeriode = resetFilterPeriode;
+                window.filterResult = filterResult;
+                window.downloadExcel = downloadExcel;
+                window.downloadExcelAll = downloadExcelAll;
+                window.backToUpload = backToUpload;
+
+                console.log('📊 Merapihkan Data Penjualan siap (PWA + filter bulan + 2 tombol download)');
+            })();
+        }
+    </script>
+</body>
+</html>
